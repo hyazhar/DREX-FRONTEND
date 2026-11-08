@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
-import { Menu, X, Search, TrendingUp, ShoppingBag } from "lucide-react";
+import { Menu, X, Search, ShoppingBag } from "lucide-react";
 
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -82,24 +82,6 @@ function Navbar() {
 
           {/* Desktop Menu + Authentication */}
           <div className="hidden items-center gap-6 md:flex">
-            {/* Trending */}
-            <Link
-              to="/trending"
-              className="flex items-center gap-1.5 font-medium text-gray-600 transition duration-200 hover:text-blue-600"
-            >
-              <TrendingUp size={18} />
-              Trending
-            </Link>
-
-            {/* New Collections */}
-            <Link
-              to="/collections"
-              className="flex items-center gap-1.5 font-medium text-gray-600 transition duration-200 hover:text-blue-600"
-            >
-              <TrendingUp size={18} />
-              New Collections
-            </Link>
-
             {/* Shopping Bag */}
             <Link
               to="/bag"
@@ -213,28 +195,6 @@ function Navbar() {
 
         {/* Mobile Navigation Links */}
         <div className="flex flex-col px-6">
-          {/* Trending */}
-          <Link
-            to="/trending"
-            onClick={closeMenu}
-            tabIndex={isMenuOpen ? 0 : -1}
-            className="flex items-center gap-3 border-b border-gray-100 py-4 font-medium text-gray-700 transition hover:pl-2 hover:text-blue-600"
-          >
-            <TrendingUp size={20} />
-            Trending
-          </Link>
-
-          {/* New Collections */}
-          <Link
-            to="/collections"
-            onClick={closeMenu}
-            tabIndex={isMenuOpen ? 0 : -1}
-            className="flex items-center gap-3 border-b border-gray-100 py-4 font-medium text-gray-700 transition hover:pl-2 hover:text-blue-600"
-          >
-            <TrendingUp size={20} />
-            New Collections
-          </Link>
-
           {/* Shopping Bag */}
           <Link
             to="/bag"

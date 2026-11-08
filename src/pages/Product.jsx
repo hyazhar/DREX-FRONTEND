@@ -1,15 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import {
-  ChevronDown,
-  ChevronRight,
-  House,
-  Music2,
-  Smartphone,
-  Package,
-  Layers3,
-  SlidersHorizontal,
-} from "lucide-react";
+import {ChevronDown,ChevronRight,House,Music2,Smartphone,Package,Layers3,SlidersHorizontal,} from "lucide-react";
 
 import productApi from "../services/productApi";
 import ProductCard from "../components/ProductCard";
@@ -45,10 +36,7 @@ function Product() {
   const maxPrice = searchParams.get("maxPrice") || "";
   const sort = searchParams.get("sort") || "";
 
-  const currentPage = Math.max(
-    1,
-    Number(searchParams.get("page")) || 1
-  );
+  const currentPage = Math.max(1,Number(searchParams.get("page")) || 1);
 
   // Input states for price filters
   const [minPriceInput, setMinPriceInput] = useState(minPrice);
