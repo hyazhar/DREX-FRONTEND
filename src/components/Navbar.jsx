@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { Menu, X, Search, ShoppingBag } from "lucide-react";
-
+import useAuth from "../hooks/useAuth";
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
   const [searchParams] = useSearchParams();
-
   const [search, setSearch] = useState(searchParams.get("search") || "");
-
+  const {user,isAuthenticated,logout}= useAuth();
   const navigate = useNavigate();
 
   // Keep the input synchronized with the URL
@@ -40,7 +38,10 @@ function Navbar() {
   const closeMenu = () => {
     setIsMenuOpen(false);
   };
-
+  const handleLogout = () => {
+  logout();
+  navigate("/login");
+};
   return (
     <>
       {/* Navbar */}
@@ -91,21 +92,57 @@ function Navbar() {
               <ShoppingBag size={21} />
             </Link>
 
-            {/* Login */}
-            <Link
-              to="/login"
-              className="rounded-lg border border-blue-600 px-4 py-2 font-medium text-blue-600 transition hover:bg-blue-50"
-            >
-              Login
-            </Link>
+            {/* Desktop Menu + Authentication */}
+<div className="hidden items-center gap-6 md:flex">
 
-            {/* Signup */}
-            <Link
-              to="/register"
-              className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white transition hover:bg-blue-700"
-            >
-              Signup
-            </Link>
+  {/* Shopping Bag */}
+  <Link
+    to="/bag"
+    className="flex items-center gap-1.5 font-medium text-gray-600 transition duration-200 hover:text-blue-600"
+    aria-label="Shopping Bag"
+  >
+    <ShoppingBag size={21} />
+  </Link>
+
+  {isAuthenticated ? (
+    <>
+      {/* User Profile */}
+      <Link
+        to="/profile"
+        className="font-medium text-gray-700 transition hover:text-blue-600"
+      >
+        {user?.name || "My Account"}
+      </Link>
+
+      {/* Logout */}
+      <button
+        onClick={handleLogout}
+        className="rounded-lg bg-red-600 px-4 py-2 font-medium text-white transition hover:bg-red-700"
+      >
+        Logout
+      </button>
+    </>
+  ) : (
+    <>
+      {/* Login */}
+      <Link
+        to="/login"
+        className="rounded-lg border border-blue-600 px-4 py-2 font-medium text-blue-600 transition hover:bg-blue-50"
+      >
+        Login
+      </Link>
+
+      {/* Signup */}
+      <Link
+        to="/register"
+        className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white transition hover:bg-blue-700"
+      >
+        Signup
+      </Link>
+    </>
+  )}
+
+</div>
           </div>
 
           {/* Hamburger Button */}
@@ -208,25 +245,54 @@ function Navbar() {
         </div>
 
         {/* Mobile Authentication */}
-        <div className="flex flex-col gap-3 px-6 py-6">
-          <Link
-            to="/login"
-            onClick={closeMenu}
-            tabIndex={isMenuOpen ? 0 : -1}
-            className="w-full rounded-lg border border-blue-600 py-2.5 text-center font-medium text-blue-600 transition hover:bg-blue-50"
-          >
-            Login
-          </Link>
+<div className="flex flex-col gap-3 px-6 py-6">
 
-          <Link
-            to="/register"
-            onClick={closeMenu}
-            tabIndex={isMenuOpen ? 0 : -1}
-            className="w-full rounded-lg bg-blue-600 py-2.5 text-center font-medium text-white transition hover:bg-blue-700"
-          >
-            Signup
-          </Link>
-        </div>
+  {isAuthenticated ? (
+    <>
+      {/* User Profile */}
+      <Link
+        to="/profile"
+        onClick={closeMenu}
+        tabIndex={isMenuOpen ? 0 : -1}
+        className="w-full rounded-lg border border-gray-300 py-2.5 text-center font-medium text-gray-700 transition hover:bg-gray-50"
+      >
+        {user?.name || "My Account"}
+      </Link>
+
+      {/* Logout */}
+      <button
+        onClick={handleLogout}
+        tabIndex={isMenuOpen ? 0 : -1}
+        className="w-full rounded-lg bg-red-600 py-2.5 text-center font-medium text-white transition hover:bg-red-700"
+      >
+        Logout
+      </button>
+    </>
+  ) : (
+    <>
+      {/* Login */}
+      <Link
+        to="/login"
+        onClick={closeMenu}
+        tabIndex={isMenuOpen ? 0 : -1}
+        className="w-full rounded-lg border border-blue-600 py-2.5 text-center font-medium text-blue-600 transition hover:bg-blue-50"
+      >
+        Login
+      </Link>
+
+      {/* Signup */}
+      <Link
+        to="/register"
+        onClick={closeMenu}
+        tabIndex={isMenuOpen ? 0 : -1}
+        className="w-full rounded-lg bg-blue-600 py-2.5 text-center font-medium text-white transition hover:bg-blue-700"
+      >
+        Signup
+      </Link>
+    </>
+  )}
+
+</div>
       </aside>
     </>
   );
