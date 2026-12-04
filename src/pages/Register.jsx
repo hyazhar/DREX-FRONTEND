@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Eye, EyeOff, UserPlus } from "lucide-react";
-
+import authApi from '../services/authApi';
 function Register() {
   const [formData, setFormData] = useState({
     name: "",
@@ -14,49 +14,80 @@ function Register() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [successMessage, setSuccessMessage] = useState("");
-
+  const [isSubmitting,setIsSubmitting]= useState(false);
+  const [serverError, setServerError]= useState("");
   // Update form fields
   function handleChange(event) {
     const { name, value } = event.target;
 
-    setFormData((previousData) => ({
-      ...previousData,
+    const updatedFormData = {
+      ...formData,
       [name]: value,
-    }));
+    };
 
-    // Clear the error for the field being edited
+    setFormData(updatedFormData);
+    setSuccessMessage("");
+
+    const validationErrors = validateFormWithData(updatedFormData);
+
     setErrors((previousErrors) => ({
       ...previousErrors,
-      [name]: "",
+      [name]: validationErrors[name] || "",
+      ...(name === "password"
+        ? {
+            confirmPassword:
+              updatedFormData.confirmPassword &&
+              updatedFormData.password !== updatedFormData.confirmPassword
+                ? "Passwords do not match."
+                : "",
+          }
+        : {}),
     }));
-
-    setSuccessMessage("");
   }
 
   // Validate form data
   function validateForm() {
     const newErrors = {};
 
-    if (!formData.name.trim()) {
+    // Full name validation
+    const trimmedName = formData.name.trim();
+
+    if (!trimmedName) {
       newErrors.name = "Full name is required.";
-    } else if (formData.name.trim().length < 2) {
+    } else if (trimmedName.length < 2) {
       newErrors.name = "Name must contain at least 2 characters.";
+    } else if (trimmedName.length > 50) {
+      newErrors.name = "Name cannot exceed 50 characters.";
     }
 
-    if (!formData.email.trim()) {
+    // Email validation
+    const trimmedEmail = formData.email.trim();
+
+    if (!trimmedEmail) {
       newErrors.email = "Email address is required.";
     } else if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())
+      trimmedEmail.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)
     ) {
       newErrors.email = "Please enter a valid email address.";
     }
 
+    // Password validation
     if (!formData.password) {
       newErrors.password = "Password is required.";
     } else if (formData.password.length < 8) {
       newErrors.password = "Password must contain at least 8 characters.";
+    } else if (formData.password.length > 128) {
+      newErrors.password = "Password cannot exceed 128 characters.";
+    } else if (!/[a-z]/.test(formData.password)) {
+      newErrors.password = "Include at least one lowercase letter.";
+    } else if (!/[A-Z]/.test(formData.password)) {
+      newErrors.password = "Include at least one uppercase letter.";
+    } else if (!/[0-9]/.test(formData.password)) {
+      newErrors.password = "Include at least one number.";
     }
 
+    // Confirm password validation
     if (!formData.confirmPassword) {
       newErrors.confirmPassword = "Please confirm your password.";
     } else if (formData.password !== formData.confirmPassword) {
@@ -67,24 +98,60 @@ function Register() {
   }
 
   // Handle registration form submission
-  function handleSubmit(event) {
-    event.preventDefault();
+  async function handleSubmit(event) {
+  event.preventDefault();
 
-    setSuccessMessage("");
+  // Prevent duplicate requests
+  if (isSubmitting) return;
 
-    const validationErrors = validateForm();
+  setServerError("");
+  setSuccessMessage("");
 
-    setErrors(validationErrors);
+  // Validate the form before making an API request
+  const validationErrors = validateForm();
 
-    if (Object.keys(validationErrors).length > 0) {
-      return;
-    }
+  setErrors(validationErrors);
 
-    // Backend registration will be connected in R9.4.
-    setSuccessMessage(
-      "Form validation successful! Backend registration will be connected next."
-    );
+  if (Object.keys(validationErrors).length > 0) {
+    return;
   }
+
+  try {
+    setIsSubmitting(true);
+
+    // Send registration details to the backend
+    const response = await authApi.register({
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      password: formData.password,
+    });
+
+    console.log("Registration successful:", response);
+
+    setSuccessMessage(
+      response.message ||
+        "Registration successful! You can now log in."
+    );
+
+    // Clear the form after successful registration
+    setFormData({
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    });
+
+    setErrors({});
+  } catch (error) {
+    console.error("Registration error:", error);
+
+    setServerError(
+      error.message || "Registration failed. Please try again."
+    );
+  } finally {
+    setIsSubmitting(false);
+  }
+}
 
   const inputClass =
     "w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-100";
@@ -209,9 +276,7 @@ function Register() {
                     errors.password ? "password-error" : undefined
                   }
                   className={`${inputClass} pr-12 ${
-                    errors.password
-                      ? "border-red-500 focus:border-red-500"
-                      : ""
+                    errors.password ? "border-red-500 focus:border-red-500" : ""
                   }`}
                 />
 
@@ -296,16 +361,25 @@ function Register() {
                 </p>
               )}
             </div>
+{/* Backend Error */}
+{serverError && (
+  <div
+    role="alert"
+    className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+  >
+    {serverError}
+  </div>
+)}
 
-            {/* Success Message */}
-            {successMessage && (
-              <div
-                role="status"
-                className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700"
-              >
-                {successMessage}
-              </div>
-            )}
+{/* Success Message */}
+{successMessage && (
+  <div
+    role="status"
+    className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700"
+  >
+    {successMessage}
+  </div>
+)}
 
             {/* Submit Button */}
             <button
