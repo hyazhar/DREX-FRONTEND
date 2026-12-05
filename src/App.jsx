@@ -17,6 +17,7 @@ import SiteMap from './pages/SiteMap'
 import ProductDetails from './pages/ProductDetails'
 import ScrollToTop from './ScrollToTop';
 import Register from './pages/Register';
+import Login from './pages/Login';
 function App() {
   return (
     <>
@@ -24,7 +25,8 @@ function App() {
       <Navbar/>
       <Routes>
         <Route path='/' element={<Home/>}></Route>
-       <Route path='/register' element={<Register/>}></Route>
+        <Route path='/register' element={<Register/>}></Route>
+        <Route path='/login' element={<Login/>}></Route>
         <Route path='/products' element={<Product/>}></Route>
         <Route path='/products/:id' element={<ProductDetails/>}></Route>
         <Route path='/contact' element={<Contact/>}></Route>
