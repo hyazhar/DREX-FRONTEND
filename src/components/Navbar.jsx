@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { Menu, X, Search, ShoppingBag } from "lucide-react";
+import useAuth from "../hooks/useAuth";
 
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchParams] = useSearchParams();
   const [search, setSearch] = useState(searchParams.get("search") || "");
   const navigate = useNavigate();
+  const { user, isAuthenticated, logout } = useAuth();
 
   // Keep input synchronized with URL
   useEffect(() => {
@@ -41,7 +43,6 @@ function Navbar() {
       {/* Navbar */}
       <nav className="sticky top-0 z-50 bg-white px-6 py-4 shadow-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-6">
-
           {/* Logo */}
           <Link
             to="/"
@@ -56,7 +57,6 @@ function Navbar() {
             className="hidden max-w-md flex-1 md:flex"
           >
             <div className="flex w-full items-center overflow-hidden rounded-full border border-gray-300 bg-gray-50 transition focus-within:border-blue-500 focus-within:bg-white">
-
               <Search size={20} className="ml-4 shrink-0 text-gray-400" />
 
               <input
@@ -76,12 +76,44 @@ function Navbar() {
               </button>
             </div>
           </form>
+          {/* Desktop Navigation */}
+          <div className="hidden items-center gap-5 md:flex">
+            {/* Authentication Buttons */}
+            {!isAuthenticated ? (
+              <>
+                <Link
+                  to="/login"
+                  className="font-medium text-gray-600 transition hover:text-blue-600"
+                >
+                  Login
+                </Link>
 
-          {/* Desktop Shopping Bag */}
-          <div className="hidden items-center md:flex">
+                <Link
+                  to="/register"
+                  className="rounded-full bg-blue-600 px-5 py-2.5 font-medium text-white transition hover:bg-blue-700"
+                >
+                  Sign Up
+                </Link>
+              </>
+            ) : (
+              <>
+                <span className="font-medium text-gray-700">
+                  Hi, {user?.name}
+                </span>
+
+                <button
+                  onClick={logout}
+                  className="font-medium text-red-500 transition hover:text-red-700"
+                >
+                  Logout
+                </button>
+              </>
+            )}
+
+            {/* Shopping Bag */}
             <Link
               to="/bag"
-              className="flex items-center gap-1.5 font-medium text-gray-600 transition duration-200 hover:text-blue-600"
+              className="flex items-center gap-1.5 font-medium text-gray-600 transition hover:text-blue-600"
               aria-label="Shopping Bag"
             >
               <ShoppingBag size={21} />
@@ -128,10 +160,8 @@ function Navbar() {
           ${isMenuOpen ? "translate-x-0" : "translate-x-full"}
         `}
       >
-
         {/* Side Menu Header */}
         <div className="flex items-center justify-between border-b px-6 py-5">
-
           <Link
             to="/"
             onClick={closeMenu}
@@ -153,9 +183,7 @@ function Navbar() {
 
         {/* Mobile Search */}
         <form onSubmit={handleSearch} className="px-6 py-5">
-
           <div className="flex items-center rounded-lg border border-gray-300 bg-gray-50 focus-within:border-blue-500">
-
             <Search size={19} className="ml-3 shrink-0 text-gray-400" />
 
             <input
@@ -179,17 +207,59 @@ function Navbar() {
 
         {/* Mobile Navigation Links */}
         <div className="flex flex-col px-6">
+          {/* Mobile Navigation Links */}
+          <div className="flex flex-col px-6">
+            {/* Authentication Links */}
+            {!isAuthenticated ? (
+              <>
+                <Link
+                  to="/login"
+                  onClick={closeMenu}
+                  tabIndex={isMenuOpen ? 0 : -1}
+                  className="border-b border-gray-100 py-4 font-medium text-gray-700 transition hover:text-blue-600"
+                >
+                  Login
+                </Link>
 
-          <Link
-            to="/bag"
-            onClick={closeMenu}
-            tabIndex={isMenuOpen ? 0 : -1}
-            className="flex items-center gap-3 border-b border-gray-100 py-4 font-medium text-gray-700 transition hover:pl-2 hover:text-blue-600"
-          >
-            <ShoppingBag size={20} />
-            Bag
-          </Link>
+                <Link
+                  to="/register"
+                  onClick={closeMenu}
+                  tabIndex={isMenuOpen ? 0 : -1}
+                  className="border-b border-gray-100 py-4 font-medium text-blue-600 transition hover:text-blue-700"
+                >
+                  Sign Up
+                </Link>
+              </>
+            ) : (
+              <>
+                <span className="border-b border-gray-100 py-4 font-medium text-gray-700">
+                  Hi, {user?.name}
+                </span>
 
+                <button
+                  onClick={() => {
+                    closeMenu();
+                    logout();
+                  }}
+                  tabIndex={isMenuOpen ? 0 : -1}
+                  className="border-b border-gray-100 py-4 text-left font-medium text-red-500 transition hover:text-red-700"
+                >
+                  Logout
+                </button>
+              </>
+            )}
+
+            {/* Shopping Bag */}
+            <Link
+              to="/bag"
+              onClick={closeMenu}
+              tabIndex={isMenuOpen ? 0 : -1}
+              className="flex items-center gap-3 border-b border-gray-100 py-4 font-medium text-gray-700 transition hover:pl-2 hover:text-blue-600"
+            >
+              <ShoppingBag size={20} />
+              Bag
+            </Link>
+          </div>
         </div>
       </aside>
     </>
