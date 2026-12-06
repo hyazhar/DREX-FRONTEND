@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Eye, EyeOff, LogIn } from "lucide-react";
+import authApi from "../services/authApi";
 
 function Login() {
   const [formData, setFormData] = useState({
@@ -11,6 +12,8 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [successMessage, setSuccessMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [serverError, setServerError] = useState("");
 
   const inputClass =
     "w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-100";
@@ -48,8 +51,9 @@ function Login() {
 
     setFormData(updatedFormData);
     setSuccessMessage("");
+    setServerError("");
 
-    // Validate the field being edited
+    // Keep your existing field validation logic here.
     const fieldErrors = {};
 
     if (name === "email") {
@@ -76,11 +80,15 @@ function Login() {
   }
 
   // Handle login form submission
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
+    if (isSubmitting) return;
+
+    setServerError("");
     setSuccessMessage("");
 
+    // Validate the form before sending the request
     const validationErrors = validateForm();
 
     setErrors(validationErrors);
@@ -89,10 +97,25 @@ function Login() {
       return;
     }
 
-    // Backend login will be connected in R9.6.
-    setSuccessMessage(
-      "Form validation successful! Login API integration comes next."
-    );
+    try {
+      setIsSubmitting(true);
+
+      // Send credentials to the backend
+      const response = await authApi.login({
+        email: formData.email.trim(),
+        password: formData.password,
+      });
+
+      setSuccessMessage(response.message || "Login successful!");
+
+      setErrors({});
+    } catch (error) {
+      console.error("Login request failed:", error);
+
+      setServerError(error.message || "Login failed. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -119,9 +142,7 @@ function Login() {
               <LogIn size={28} />
             </div>
 
-            <h1 className="text-2xl font-bold text-gray-900">
-              Welcome Back
-            </h1>
+            <h1 className="text-2xl font-bold text-gray-900">Welcome Back</h1>
 
             <p className="mt-2 text-sm text-gray-500">
               Log in to continue your DREX journey.
@@ -184,17 +205,13 @@ function Login() {
                     errors.password ? "password-error" : undefined
                   }
                   className={`${inputClass} pr-12 ${
-                    errors.password
-                      ? "border-red-500 focus:border-red-500"
-                      : ""
+                    errors.password ? "border-red-500 focus:border-red-500" : ""
                   }`}
                 />
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setShowPassword((previous) => !previous)
-                  }
+                  onClick={() => setShowPassword((previous) => !previous)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
                 >
@@ -211,10 +228,18 @@ function Login() {
 
             {/* Forgot Password Placeholder */}
             <div className="flex justify-end">
-              <span className="text-sm text-gray-400">
-                Forgot password?
-              </span>
+              <span className="text-sm text-gray-400">Forgot password?</span>
             </div>
+
+            {/* Backend Error */}
+            {serverError && (
+              <div
+                role="alert"
+                className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+              >
+                {serverError}
+              </div>
+            )}
 
             {/* Success Message */}
             {successMessage && (
@@ -226,13 +251,14 @@ function Login() {
               </div>
             )}
 
-            {/* Submit Button */}
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-3 font-semibold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              disabled={isSubmitting}
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-3 font-semibold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <LogIn size={18} />
-              Log In
+
+              {isSubmitting ? "Logging In..." : "Log In"}
             </button>
           </form>
 
